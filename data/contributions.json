@@ -1,42 +1,7 @@
 {
   "username": "LeonardoVanni21",
-  "total": 4675,
+  "total": 4640,
   "days": [
-    {
-      "date": "2025-11-23",
-      "level": 0,
-      "count": 0
-    },
-    {
-      "date": "2025-11-24",
-      "level": 1,
-      "count": 5
-    },
-    {
-      "date": "2025-11-25",
-      "level": 1,
-      "count": 13
-    },
-    {
-      "date": "2025-11-26",
-      "level": 1,
-      "count": 6
-    },
-    {
-      "date": "2025-11-27",
-      "level": 1,
-      "count": 11
-    },
-    {
-      "date": "2025-11-28",
-      "level": 1,
-      "count": 15
-    },
-    {
-      "date": "2025-11-29",
-      "level": 0,
-      "count": 0
-    },
     {
       "date": "2025-11-30",
       "level": 0,
@@ -1840,12 +1805,12 @@
     {
       "date": "2026-11-25",
       "level": 2,
-      "count": 21
+      "count": 22
     },
     {
       "date": "2026-11-26",
-      "level": 3,
-      "count": 41
+      "level": 4,
+      "count": 50
     },
     {
       "date": "2026-11-27",
@@ -1854,6 +1819,11 @@
     },
     {
       "date": "2026-11-28",
+      "level": 1,
+      "count": 5
+    },
+    {
+      "date": "2026-11-29",
       "level": 0,
       "count": 0
     }
