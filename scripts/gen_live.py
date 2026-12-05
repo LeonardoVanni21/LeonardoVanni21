@@ -1,7 +1,8 @@
 """Data-driven sheets rebuilt daily by CI: activity, numbers, languages and the closing sheets.
 
 Reads data/contributions.json (scraped by fetch_contributions.py) and the
-GitHub GraphQL API. Public profile data only, so the workflow token is enough.
+GitHub GraphQL API. Private repos need a PAT (repo scope) in PROFILE_STATS_TOKEN;
+the default workflow token only sees public ones and skews the language mix.
     python scripts/gen_live.py            # fetch + render
     python scripts/gen_live.py --offline  # render from data/github.json
 """
@@ -89,9 +90,9 @@ def activity(contrib):
         parts = [head(t, "ACTIVITY / LAST 12 MONTHS", "REFRESHED DAILY BY GITHUB ACTIONS", live=True)]
         parts.append(
             f'<g class="h" style="{delay(0.05)}">'
-            + text("serif", f'{contrib["total"]:,}', PAD, 134, 56, t["fg"])
+            + text("serif", f'{contrib["total"]:,}', PAD, 134, 44, t["fg"])
             + text("mono", "CONTRIBUTIONS IN THE LAST YEAR",
-                   PAD + width("serif", f'{contrib["total"]:,}', 56) + 16, 132, 11,
+                   PAD + width("serif", f'{contrib["total"]:,}', 44) + 16, 132, 11,
                    t["deep"], track=0.14) + "</g>")
         lx = W - PAD - 5 * 15 - 78
         leg = text("mono", "LESS", lx, 132, 9, t["muted"], track=0.12)
@@ -144,7 +145,7 @@ def numbers(contrib, gh):
         (str(s["best"]), "LONGEST STREAK", rng(s["best_range"]), "personal record"),
         (f'{s["active"]}', "ACTIVE DAYS", f'busiest day · {s["top"]}',
          f'{100 * s["active"] / s["n"]:.0f}% of the year'),
-        (str(gh["repos"]), "REPOSITORIES", "public, original", f'{len(gh["langs"])} languages'),
+        (str(gh["repos"]), "REPOSITORIES", "owned, no forks", f'{len(gh["langs"])} languages'),
     ]
 
     def build(t):
@@ -169,7 +170,7 @@ def numbers(contrib, gh):
             d = i * 0.9
             parts.append(
                 f'<g class="n" style="{delay(0.1 + i * 0.1)}">'
-                + text("serif", big, x, 148, 58, t["rust"] if i == 1 else t["fg"])
+                + text("serif", big, x, 148, 40, t["rust"] if i == 1 else t["fg"])
                 + text("mono-b", label, x, 172, 9, t["deep"], track=0.14)
                 + f'<g class="sa" style="{delay(d)}">'
                 + text("mono", sub.upper(), x, 188, 8, t["muted"], track=0.06) + "</g>"
@@ -201,7 +202,7 @@ def languages(gh):
             ".b{animation:wipe 1.1s cubic-bezier(.22,1,.36,1) both}"
             ".l{animation:rise .6s cubic-bezier(.22,1,.36,1) both}"
             f".sp{{animation:spot {cycle}s ease-in-out infinite}}")
-        parts = [head(t, "LANGUAGES / BY CODE SIZE", "ALL PUBLIC REPOSITORIES", live=True)]
+        parts = [head(t, "LANGUAGES / BY CODE SIZE", "PUBLIC + PRIVATE REPOSITORIES", live=True)]
         segs, x = [], PAD
         for i, (name, pct) in enumerate(langs):
             w = bw * pct / sum(p for _, p in langs)
@@ -220,7 +221,7 @@ def languages(gh):
                 + text("display", name, cx + 16, cy, 14, t["fg"], track=-0.01)
                 + text("mono", f"{pct:.1f}%", cx + 16, cy + 17, 10, t["muted"], track=0.06)
                 + "</g></g>")
-        return sheet(W, H, "".join(parts), t, css, "Top languages by code size")
+        return sheet(W, H, "".join(parts), t, css, "Top languages by code size across public and private repositories")
     return build
 
 

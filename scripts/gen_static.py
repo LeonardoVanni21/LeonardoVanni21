@@ -37,7 +37,7 @@ def hero(t):
     for i, p in enumerate(ROLES):
         phrases.append(
             f'<g class="ph{" ov" if i else ""}" style="{delay(i * 4)}">'
-            f'{text("serif-i", p, pad, 256, 40, t["fg"])}</g>')
+            f'{text("serif-i", p, pad, 256, fit("serif-i", p, 30, W - 2 * pad), t["fg"])}</g>')
 
     sep = "   /   "
     unit = sep.join(STACK).upper() + sep
@@ -150,7 +150,7 @@ def work(t):
     for i, (idx, big, unit, title, desc, tags, foot) in enumerate(CASES):
         x = pad + i * (cw + gap)
         ix = x + 20
-        dl = wrap("serif", desc, 17, cw - 40)
+        dl = wrap("serif-i", desc, 11.5, cw - 40)
         tagrow, tx = [], ix
         for tg in tags:
             tw = width("mono", tg.upper(), 9, 0.08) + 14
@@ -166,11 +166,11 @@ def work(t):
             f'<rect x="{x:.1f}" y="88" width="{cw:.1f}" height="296" rx="10" '
             f'fill="{t["soft"]}" stroke="{t["line"]}"/>'
             + text("mono", f"({idx})", ix, 116, 11, t["sage"], track=0.1)
-            + text("serif", big, ix, 176, 62, t["fg"])
+            + text("serif", big, ix, 172, 46, t["fg"])
             + text("mono-b", unit, ix, 198, 10, t["deep"], track=0.16)
             + f'<line x1="{ix}" x2="{x + cw - 20:.1f}" y1="214" y2="214" stroke="{t["line"]}"/>'
-            + text("display", title, ix, 238, 15, t["fg"], track=-0.01)
-            + "".join(text("serif", l, ix, 260 + k * 19, 16, t["muted"])
+            + text("display", title, ix, 238, fit("display", title, 14, cw - 40), t["fg"], track=-0.01)
+            + "".join(text("serif-i", l, ix, 260 + k * 17, 11.5, t["muted"])
                       for k, l in enumerate(dl))
             + "".join(tagrow)
             + text("mono", foot.upper(), ix, 370, 8.5, t["muted"], track=0.04)
@@ -289,7 +289,7 @@ def architecture(t):
         ov = " ov" if s else ""
         parts = [
             text("mono", f"({idx})", pad, 112, 11, t["sage"], track=0.1)
-            + text("serif", title, pad + 40, 116, 32, t["fg"])
+            + text("display", title, pad + 40, 116, 28, t["fg"], track=-0.02)
             + text("mono", tags, pad + 40, 138, 9, t["muted"], track=0.12)
         ]
         for i, (label, detail) in enumerate(nodes):
@@ -313,7 +313,7 @@ def architecture(t):
             hide = "" if (s == 0 and i == 0) else " ov"
             parts.append(
                 f'<g class="{cp}{hide}" style="{delay(0)}">'
-                + text("serif-i", detail, W / 2, 296, 21, t["fg"], "middle") + "</g>")
+                + text("serif-i", detail, W / 2, 296, 16, t["fg"], "middle") + "</g>")
         # Packet hopping node to node, dwelling on each.
         pk = f"p{s}"
         pts = [(0, 0.0)]
@@ -386,7 +386,7 @@ def profile(t):
            ".p{animation:wipe .7s ease-out both}"
            ".f{animation:rise .7s cubic-bezier(.22,1,.36,1) both}"
            ".a{font-family:ui-monospace,SFMono-Regular,Consolas,'DejaVu Sans Mono',monospace;"
-           f"font-size:{fs}px;white-space:pre;font-weight:700;fill:{t['fg']}}}")
+           f"font-size:{fs}px;white-space:pre;font-weight:700;fill:#f2f0ea}}")
     art = "".join(
         f'<text class="a p" x="{pad}" y="{top + (i + 1) * lh:.1f}" textLength="{cols * adv:.0f}" '
         f'lengthAdjust="spacing" style="{delay(i * 0.02)}">{esc(l)}</text>'
@@ -399,7 +399,7 @@ def profile(t):
         rows.append(
             f'<g class="f" style="{delay(0.3 + i * 0.07)}">'
             + text("mono", k.upper(), rx0, y, 9.5, t["sage"], track=0.14)
-            + text("serif", v, rx0, y + 23, 23, t["fg"])
+            + text("serif", v, rx0, y + 22, fit("serif", v, 17, W - pad - rx0), t["fg"])
             + f'<line x1="{rx0}" x2="{W - pad}" y1="{y + 32:.1f}" y2="{y + 32:.1f}" stroke="{t["line"]}"/></g>')
     body = (
         text("mono", "WHOAMI / SPEC SHEET", pad, 50, 11, t["muted"], track=0.14)
@@ -414,8 +414,8 @@ def profile(t):
         + f'<g clip-path="url(#pc)"><rect class="sc ov" style="{delay(0)}" x="{pad}" y="{top}" '
         f'width="{pw:.0f}" height="30" fill="url(#sg)"/></g>'
         + "".join(rows)
-        + f'<rect class="cr ov" style="{delay(0)}" x="{rx0 + width("serif", FIELDS[-1][1], 23) + 8:.1f}" '
-        f'y="{top + 14 + (len(FIELDS) - 1) * rh + 6:.1f}" width="10" height="19" fill="{t["deep"]}"/>')
+        + f'<rect class="cr ov" style="{delay(0)}" x="{rx0 + width("serif", FIELDS[-1][1], fit("serif", FIELDS[-1][1], 17, W - pad - rx0)) + 8:.1f}" '
+        f'y="{top + 14 + (len(FIELDS) - 1) * rh + 8:.1f}" width="9" height="15" fill="{t["deep"]}"/>')
     return sheet(W, H, body, t, css, "Portrait and profile sheet for Leonardo Vanni")
 
 

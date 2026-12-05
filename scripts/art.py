@@ -18,29 +18,23 @@ ART_DIR = os.path.join(ROOT, "art")
 PAD = 44
 W = 860  # every sheet shares one width so the README column stays aligned
 
-THEMES = {
-    "light": dict(
-        mode="light", bg="#e8e7df", fg="#111210", muted="#606459", line="#11121030",
-        soft="#dddcd2", glow="#ffffff", glowop=".8", sage="#8e9a88", deep="#374332", rust="#8e2020",
-        heat=["#d7d8ce", "#c3cbb8", "#a3b09a", "#6f8268", "#374332"],
-        langs=["#374332", "#6f8268", "#8e2020", "#b7a27a", "#a3b09a",
-               "#606459", "#9aa08f", "#8a7f6a"],
-    ),
-    "dark": dict(
-        mode="dark", bg="#111210", fg="#e8e7df", muted="#a0a298", line="#ffffff26",
-        soft="#1a1c19", glow="#f4f6ec", glowop=".5", sage="#8e9a88", deep="#b7c9a9", rust="#d0705f",
-        heat=["#1d1f1b", "#2a3427", "#44593f", "#6f8a66", "#b7c9a9"],
-        langs=["#b7c9a9", "#6f8a66", "#d0705f", "#c9b48a", "#5d7a55",
-               "#7d8578", "#6b7466", "#8a7f6a"],
-    ),
-}
+# Same palette as the portfolio: near-black blue, cream accent, cool grays.
+_DARK = dict(
+    mode="dark", bg="#0c0d10", fg="#f4f4f5", muted="#a9adb7", line="#ffffff26",
+    soft="#15171d", glow="#f2f0ea", glowop=".35", sage="#6f86b3", deep="#b9c6e4", rust="#f2f0ea",
+    heat=["#1a1d23", "#1f2c47", "#2f4a7a", "#5578b5", "#a9c4f0"],
+    langs=["#a9c4f0", "#5578b5", "#f2f0ea", "#8f929d", "#2f4a7a",
+           "#6f86b3", "#c5c8d0", "#46506a"],
+)
+# GitHub picks light/dark per viewer; the portfolio is dark-only, so both match.
+THEMES = {"light": _DARK, "dark": _DARK}
 
 _FONT_FILES = {
-    "display": "Archivo-SemiBold.ttf",
-    "serif": "InstrumentSerif-Regular.ttf",
-    "serif-i": "InstrumentSerif-Italic.ttf",
-    "mono": "SpaceMono-Regular.ttf",
-    "mono-b": "SpaceMono-Bold.ttf",
+    "display": "Poppins-Bold.ttf",
+    "serif": "Poppins-SemiBold.ttf",
+    "serif-i": "Poppins-Medium.ttf",
+    "mono": "JetBrainsMono-Regular.ttf",
+    "mono-b": "JetBrainsMono-Bold.ttf",
 }
 _faces = {}
 

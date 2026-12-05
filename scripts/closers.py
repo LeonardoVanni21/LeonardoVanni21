@@ -22,8 +22,8 @@ def _rng(seed):
 
 
 SKY = {
-    "dark": dict(top="#111210", bot="#1b241a", back="#141712", front="#1e211c", edge="#323a2d",
-                 win="#efdfa6", river="#0e100d", glow="#c9d8b4"),
+    "dark": dict(top="#0c0d10", bot="#16213a", back="#12151d", front="#1a2031", edge="#2c3550",
+                 win="#f2e8c9", river="#0d1118", glow="#a9c4f0"),
     "light": dict(top="#e8e7df", bot="#f4f2e8", back="#cdd0c3", front="#8c9a86", edge="#74846f",
                   win="#f2f1e8", river="#d9dacf", glow="#e0b45a"),
 }
@@ -118,7 +118,7 @@ def skyline(contrib):
                 f'<circle cx="150" cy="122" r="46" fill="url(#halo)" class="br" style="{delay(0)}"/>'
                 f'<mask id="mn"><rect x="100" y="80" width="100" height="90" fill="#fff"/>'
                 f'<circle cx="159" cy="115" r="15" fill="#000"/></mask>'
-                f'<circle cx="150" cy="122" r="17" fill="#ecebe0" mask="url(#mn)"/>')
+                f'<circle cx="150" cy="122" r="17" fill="#f2f0ea" mask="url(#mn)"/>')
         else:
             sky_items.append(
                 f'<circle cx="150" cy="124" r="64" fill="url(#halo)" class="br" style="{delay(0)}"/>'
@@ -244,8 +244,8 @@ def skyline(contrib):
 
 # ---------------------------------------------------------------- split-flap board
 
-BOARD = dict(panel="#121311", edge="#2b2e28", cell="#1e201c", hair="#0a0b09",
-             ink="#ece9de", dim="#aeb2a4", led_on="#7fa070", led_warn="#c9b48a")
+BOARD = dict(panel="#111216", edge="#2a2e3a", cell="#1a1d23", hair="#0a0b0e",
+             ink="#f2f0ea", dim="#a9adb7", led_on="#8fb4f0", led_warn="#c9b48a")
 LABEL_CELLS, VALUE_CELLS = 12, 12
 PERIOD_S = 16.0
 

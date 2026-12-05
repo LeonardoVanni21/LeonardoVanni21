@@ -18,10 +18,12 @@ jobs:
           python-version: "3.13"
       - run: pip install -r scripts/requirements-ci.txt
       - run: python scripts/fetch_contributions.py
-      # Public profile data only, so the built-in token is enough (no PAT).
-      - run: python scripts/gen_live.py
+      # Language stats need a PAT (repo scope) to see private repos. Without it,
+      # reuse data/github.json instead of overwriting it with public-only numbers.
+      - run: |
+          if [ -n "$GITHUB_TOKEN" ]; then python scripts/gen_live.py; else python scripts/gen_live.py --offline; fi
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
       - uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh profile art [skip ci]"

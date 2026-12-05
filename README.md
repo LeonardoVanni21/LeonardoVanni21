@@ -52,7 +52,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./art/languages-dark.svg">
-  <img src="./art/languages-light.svg" width="860" alt="Top languages by code size across public repositories.">
+  <img src="./art/languages-light.svg" width="860" alt="Top languages by code size across public and private repositories.">
 </picture>
 
 <br>
