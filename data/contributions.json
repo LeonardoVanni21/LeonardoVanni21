@@ -1,6 +1,6 @@
 {
   "username": "LeonardoVanni21",
-  "total": 4748,
+  "total": 4753,
   "days": [
     {
       "date": "2025-11-30",
@@ -1850,7 +1850,12 @@
     {
       "date": "2026-12-04",
       "level": 1,
-      "count": 3
+      "count": 8
+    },
+    {
+      "date": "2026-12-05",
+      "level": 0,
+      "count": 0
     }
   ]
 }
