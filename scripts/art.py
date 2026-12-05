@@ -133,10 +133,101 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
-def sheet(w, h, body, t, css="", label="", rx=14):
-    """Wrap content in a bordered sheet that matches the portfolio paper."""
+def brackets(t, x, y, w, h, n=9, color=None, op=.9, sw=1.2):
+    """Corner marks like the portfolio cards."""
+    c = color or t["fg"]
+    d = "".join(f"M{px} {py + dy * n}V{py}H{px + dx * n}"
+                for px, py, dx, dy in [(x, y, 1, 1), (x + w, y, -1, 1),
+                                       (x, y + h, 1, -1), (x + w, y + h, -1, -1)])
+    return f'<path d="{d}" fill="none" stroke="{c}" stroke-opacity="{op}" stroke-width="{sw}"/>'
+
+
+def card(t, x, y, w, h, marks=True, fill=None, extra=""):
+    return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2" '
+            f'fill="{fill or t["soft"]}" stroke="{t["line"]}" {extra}/>'
+            + (brackets(t, x - 1, y - 1, w + 2, h + 2, 8) if marks else ""))
+
+
+_RAMP = " .:-=+*#%@"
+
+
+def ascii_field(t, x0, y0, w, h, seed=1.0, strength=.2, left_fade=.0, cw=7.0, ch=11.0, tag="a"):
+    """Slow-breathing ASCII noise, the same ramp the portfolio background uses."""
+    import math
+    cols, rows = int(w / cw), int(h / ch)
+    out = []
+    for r in range(rows):
+        row = []
+        for c in range(cols):
+            fx = c / cols
+            v = (math.sin(c * .21 + r * .13 + seed) + math.sin(c * .07 - r * .19 + seed * 1.7)
+                 + math.sin((c + r) * .11 + seed * .3) + math.sin(r * .31 - c * .05 + seed * 2.1)) / 4
+            v = max(0.0, (v + .55) / 1.55)
+            fade = min(1.0, max(0.0, (fx - left_fade) / max(.001, 1 - left_fade))) if left_fade else 1.0
+            edge = min(1.0, fx * 8, (1 - fx) * 8, r / 4, (rows - 1 - r) / 4)
+            v = v ** 1.25 * fade * edge
+            row.append(_RAMP[min(len(_RAMP) - 1, int(v * len(_RAMP)))])
+        line = "".join(row).rstrip()
+        if line.strip():
+            out.append(
+                f'<text class="{tag}" x="{x0}" y="{y0 + (r + 1) * ch:.1f}" textLength="{len(line) * cw:.1f}" '
+                f'lengthAdjust="spacing" style="{delay(r * .22)}">{esc(line)}</text>')
+    css = (f".{tag}{{font-family:ui-monospace,SFMono-Regular,Consolas,'DejaVu Sans Mono',monospace;"
+           f"font-size:{ch - 1}px;white-space:pre;fill:{t['glow']};fill-opacity:{strength};"
+           f"animation:{tag}b 7s ease-in-out infinite}}"
+           f"@keyframes {tag}b{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}")
+    return "".join(out), css
+
+
+def mark(x, y, size, fill="#f4f4f5"):
+    """The LV pixel logo from the portfolio."""
+    import re
+    raw = open(os.path.join(HERE, "mark.svg"), encoding="utf-8").read()
+    inner = re.search(r"<g[^>]*>(.*)</g>", raw, re.S).group(1)
+    return f'<g transform="translate({x} {y}) scale({size / 100:.4f})" fill="{fill}">{inner}</g>'
+
+
+# 24x24 line icons, drawn with stroke="currentColor"-style attributes.
+ICONS = {
+    "download": '<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
+    "arrow": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5v.01M12 17v-6m0 3c0-2 1.2-3 2.8-3S17 12 17 14v3"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.3 6.7v.01"/>',
+    "github": '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.500 5.600 12 3Z"/>',
+    "code": '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+    "layers": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+    "plug": '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/>',
+    "cloud": '<path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5H7Z"/>',
+}
+
+
+def icon(name, x, y, size, color, sw=1.8):
+    k = size / 24
+    return (f'<g transform="translate({x} {y}) scale({k:.4f})" fill="none" stroke="{color}" '
+            f'stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</g>')
+
+
+def wrap(font, s, size, maxw, track=0.0):
+    lines, cur = [], ""
+    for word in s.split():
+        trial = f"{cur} {word}".strip()
+        if cur and width(font, trial, size, track) > maxw:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    return lines + [cur]
+
+
+def fit(font, s, size, maxw):
+    return min(size, size * maxw / width(font, s, size))
+
+
+def sheet(w, h, body, t, css="", label="", rx=10, marks=True):
+    """Bordered sheet on the portfolio's near-black blue with corner marks."""
     freeze = os.environ.get("ART_FREEZE")
-    # Reduced motion: freeze on the finished state and drop the overlay layers.
     calm = "@media(prefers-reduced-motion:reduce){*{animation:none!important}.ov{display:none}}"
     preview = (f"svg{{--t:{freeze}s}}*{{animation-play-state:paused!important}}"
                if freeze else "")
@@ -144,10 +235,13 @@ def sheet(w, h, body, t, css="", label="", rx=14):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
         f'viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">'
         f"<style>{css}{calm}{preview}</style>{drain_defs()}"
-        f'<rect width="{w}" height="{h}" rx="{rx}" fill="{t["bg"]}"/>'
+        f'<defs><radialGradient id="bgg" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="#15171c"/>'
+        f'<stop offset="1" stop-color="{t["bg"]}"/></radialGradient></defs>'
+        f'<rect width="{w}" height="{h}" rx="{rx}" fill="url(#bgg)"/>'
         f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{rx}" '
         f'fill="none" stroke="{t["line"]}"/>'
-        f"{body}</svg>"
+        + (brackets(t, 14, 14, w - 28, h - 28, 9, color=t["sage"], op=.8, sw=1) if marks else "")
+        + f"{body}</svg>"
     )
 
 
